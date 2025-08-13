@@ -48,7 +48,8 @@ class Custom_PT_CustomPanel(bpy.types.Panel):
             row.prop(item, "unreal_directory", text="Unreal Dir")
             row.operator("object.custom_browse_unreal_dir_mesh", text="", icon='FILE_FOLDER')
             
-            layout.prop(item, "export_collision", text="Export Collision UCX_")
+            #layout.prop(item, "export_collision", text="Export Collision UCX_")
+            layout.prop(item, "export_all_children", text="Export All Children")
 
 # Custom operator to manage whitelist
 class Custom_WhitelistProperties(bpy.types.PropertyGroup):
@@ -64,8 +65,9 @@ class Custom_WhitelistProperties(bpy.types.PropertyGroup):
     )
     export_filename: StringProperty(default="RenameMe")
     unreal_directory: StringProperty(default="Meshes/")
-    export_collision: BoolProperty(default=False)
+    #export_collision: BoolProperty(default=False)
     include_in_export: BoolProperty(default=True, name="Include in Export")
+    export_all_children: BoolProperty(default=False, name="Export All Children")
 
 # Define the operator to delete keyframes
 class Custom_OT_DeleteKeyframes(bpy.types.Operator):
@@ -273,9 +275,9 @@ class Custom_OT_Export(bpy.types.Operator):
                 obj.select_set(True)
 
                 # Handle UCX_ children if export_collision is enabled
-                if item.export_collision:
+                if item.export_all_children:
                     for child in obj.children:
-                        if child.name.startswith("UCX_"):
+                        
                             # Store original transforms for children
                             original_child_location = child.location.copy()
                             original_child_rotation = child.rotation_euler.copy()
@@ -285,6 +287,7 @@ class Custom_OT_Export(bpy.types.Operator):
                             child.rotation_euler = (0, 0, 0)
                             child.scale = (1, 1, 1)
                             child.select_set(True)  # Select UCX_ child for export
+                            
 
                             # Export logic for child
                             if export_format == 'glb':
@@ -337,7 +340,7 @@ class Custom_OT_Export(bpy.types.Operator):
                         use_selection=True,
                         apply_scale_options='FBX_SCALE_ALL',
                         mesh_smooth_type='FACE',
-                        object_types={'MESH'}
+                        object_types={'ARMATURE', 'CAMERA', 'EMPTY', 'LIGHT', 'MESH', 'OTHER'}
                     )
 
                 # Create the .json file with the directory information
