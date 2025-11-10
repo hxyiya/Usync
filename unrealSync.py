@@ -219,7 +219,7 @@ class OBJECT_OT_AddCustomProperties(bpy.types.Operator):
     def execute(self, context):
         for obj in bpy.context.selected_objects:
             obj["levelExport"] = 1
-            obj["assetName"] = obj.name
+            obj["assetName"] = obj.data.name
         self.report({'INFO'}, "Custom properties added to selected objects with assetName set to object name")
         return {'FINISHED'}
 
