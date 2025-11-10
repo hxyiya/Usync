@@ -90,8 +90,9 @@ class Custom_OT_WhitelistAdd(bpy.types.Operator):
 
     def collect_mesh_objects(self, obj, mesh_objects):
         """Recursive function to collect all descendant mesh objects."""
-        if obj.type == 'MESH':
-            mesh_objects.add(obj)
+        #if obj.type == 'MESH':
+        # 移除类型检查，支持所有类型的对象
+        mesh_objects.add(obj)
 
     def execute(self, context):
         scene = context.scene
@@ -231,7 +232,7 @@ class Custom_OT_Export(bpy.types.Operator):
         # Filter objects based on include_in_export and type == 'MESH'
         whitelist_objects = [
             item for item in scene.custom_whitelist_objects
-            if item.object is not None and item.include_in_export and item.object.type == 'MESH'
+            if item.object is not None and item.include_in_export #and item.object.type == 'MESH'
         ]
 
         if not whitelist_objects:
